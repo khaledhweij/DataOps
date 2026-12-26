@@ -1,10 +1,14 @@
 // utils/PdfUtils.ts
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    'pdfjs-dist/build/pdf.worker.min.mjs',
-    import.meta.url
-).toString();
+
+// Keep the `new Worker(new URL(...))` form: webpack only bundles the worker when it
+// sees this exact pattern. With a plain `workerSrc` URL, the file is emitted unbundled
+// and its Babel helper imports point to paths that only exist on the build machine.
+pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(
+    new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url),
+    { type: 'module' }
+);
 
 export class PdfUtils {
     async mergePdfs(files: File[]): Promise<Uint8Array> {
